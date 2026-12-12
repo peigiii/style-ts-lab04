@@ -1,0 +1,322 @@
+// Flutter 3.50 deprecates this facade; retained for the lecturer's lab API.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
+
+import 'database.dart';
+import 'models.dart';
+import 'theme.dart';
+
+class AuthScreen extends StatefulWidget {
+  const AuthScreen({super.key, required this.onLogin});
+
+  final void Function(User) onLogin;
+
+  @override
+  State<AuthScreen> createState() => _AuthScreenState();
+}
+
+class _AuthScreenState extends State<AuthScreen> {
+  final _email = TextEditingController();
+  final _pass = TextEditingController();
+  bool _register = false; // false = Log in, true = Sign up
+  bool _busy = false;
+  bool _hide = true;
+  String? _error;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _pass.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final u = _register
+          ? await db.register(_email.text, _pass.text)
+          : await db.login(_email.text, _pass.text);
+      if (mounted) widget.onLogin(u);
+    } on AuthException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _error = 'Could not open your account. Please try again.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Scaffold(
+      body: GlowBackground(
+        color: AppColors.brand,
+        extra: [
+          for (final id in ['rock_punk', 'y2k', 'indie'])
+            Color(aestheticById(id)!.color),
+        ],
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.all(24),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: 420),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Eyebrow('Find your aesthetic'),
+                    SizedBox(height: 10),
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(text: 'Style'),
+                          TextSpan(
+                            text: 'TS',
+                            style: TextStyle(
+                              fontStyle: FontStyle.italic,
+                              color: cs.primary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      style: serif(64, height: 1),
+                    ),
+                    SizedBox(height: 16),
+                    _PaletteBar(),
+                    SizedBox(height: 16),
+                    Text(
+                      'Save your fits. Own your vibe.',
+                      style: TextStyle(fontSize: 16, color: muted(context)),
+                    ),
+                    SizedBox(height: 32),
+                    GlassPanel(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _ModeToggle(
+                            register: _register,
+                            onChanged: (r) {
+                              if (_busy) return;
+                              setState(() {
+                                _register = r;
+                                _error = null;
+                              });
+                            },
+                          ),
+                          SizedBox(height: 20),
+                          TextField(
+                            controller: _email,
+                            enabled: !_busy,
+                            autofillHints: const [AutofillHints.email],
+                            keyboardType: TextInputType.emailAddress,
+                            textInputAction: TextInputAction.next,
+                            decoration: InputDecoration(
+                              labelText: 'Email',
+                              prefixIcon: Icon(Icons.alternate_email_rounded),
+                            ),
+                          ),
+                          SizedBox(height: 12),
+                          TextField(
+                            controller: _pass,
+                            enabled: !_busy,
+                            autofillHints: [
+                              _register
+                                  ? AutofillHints.newPassword
+                                  : AutofillHints.password,
+                            ],
+                            obscureText: _hide,
+                            textInputAction: TextInputAction.done,
+                            onSubmitted: (_) => _submit(),
+                            decoration: InputDecoration(
+                              labelText: 'Password',
+                              prefixIcon: Icon(Icons.lock_outline_rounded),
+                              suffixIcon: IconButton(
+                                tooltip: _hide
+                                    ? 'Show password'
+                                    : 'Hide password',
+                                icon: Icon(
+                                  _hide
+                                      ? Icons.visibility_outlined
+                                      : Icons.visibility_off_outlined,
+                                ),
+                                onPressed: () => setState(() => _hide = !_hide),
+                              ),
+                            ),
+                          ),
+                          if (_error != null) ...[
+                            SizedBox(height: 12),
+                            ErrorBanner(_error!),
+                          ],
+                          SizedBox(height: 20),
+                          FilledButton(
+                            onPressed: _busy ? null : _submit,
+                            child: _busy
+                                ? SizedBox(
+                                    height: 22,
+                                    width: 22,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2.4,
+                                    ),
+                                  )
+                                : Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        _register ? 'Create account' : 'Log in',
+                                      ),
+                                      SizedBox(width: 8),
+                                      Icon(
+                                        Icons.arrow_forward_rounded,
+                                        size: 20,
+                                      ),
+                                    ],
+                                  ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(height: 20),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.lock_outline,
+                          size: 14,
+                          color: muted(context),
+                        ),
+                        SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            'Saved only on this device',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color: muted(context),
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A thin bar with the colours of all the aesthetics.
+class _PaletteBar extends StatelessWidget {
+  const _PaletteBar();
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: SizedBox(
+        width: 210,
+        child: Row(
+          spacing: 6,
+          children: [
+            for (final a in aesthetics)
+              Expanded(
+                child: Container(
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: Color(a.color),
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Log in | Sign up" switch with a sliding highlight.
+class _ModeToggle extends StatelessWidget {
+  const _ModeToggle({required this.register, required this.onChanged});
+
+  final bool register;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+
+    Widget segment(String label, bool value) {
+      final selected = register == value;
+      return Expanded(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(99),
+          onTap: () => onChanged(value),
+          child: SizedBox(
+            height: 48,
+            child: Center(
+              child: AnimatedDefaultTextStyle(
+                duration: Duration(milliseconds: 200),
+                style: TextStyle(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w700,
+                  color: selected ? cs.onPrimary : muted(context),
+                ),
+                child: Text(label),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: ink(context).withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: AnimatedAlign(
+              alignment: register
+                  ? Alignment.centerRight
+                  : Alignment.centerLeft,
+              duration: Duration(milliseconds: 250),
+              curve: Curves.easeOutCubic,
+              child: FractionallySizedBox(
+                widthFactor: 0.5,
+                heightFactor: 1,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: cs.primary,
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Material(
+            type: MaterialType.transparency,
+            child: Row(
+              children: [segment('Log in', false), segment('Sign up', true)],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "3852246",
+    "title": "Leather and hoodie",
+    "author": "Milad Heran",
+    "source": "https://www.pexels.com/photo/man-in-black-leather-jacket-and-white-hoodie-walking-on-sidewalk-3852246/",
+    "download": "https://images.pexels.com/photos/3852246/pexels-photo-3852246.jpeg?cs=srgb&dl=pexels-milad-heran-2192154-3852246.jpg&fm=jpg",
+    "asset": "assets/example_outfits/3852246.jpg",
+    "license": "https://www.pexels.com/license/",
+    "accessed": "2026-12-12"
+  },
+  {
+    "id": "19955445",
+    "title": "Street leather layers",
+    "author": "Katia Miasoed",
+    "source": "https://www.pexels.com/photo/woman-wearing-leather-jacket-and-sunglasses-on-a-street-19955445/",
+    "download": "https://images.pexels.com/photos/19955445/pexels-photo-19955445.jpeg?cs=srgb&dl=pexels-katia-miasoed-624959709-19955445.jpg&fm=jpg",
+    "asset": "assets/example_outfits/19955445.jpg",
+    "license": "https://www.pexels.com/license/",
+    "accessed": "2026-12-12"
+  },
+  {
+    "id": "29738016",
+    "title": "Leather and denim shorts",
+    "author": "Shahin Mren",
+    "source": "https://www.pexels.com/photo/trendy-urban-style-with-leather-jacket-and-denim-shorts-29738016/",
+    "download": "https://images.pexels.com/photos/29738016/pexels-photo-29738016.jpeg?cs=srgb&dl=pexels-shahin-mren-92379627-29738016.jpg&fm=jpg",
+    "asset": "assets/example_outfits/29738016.jpg",
+    "license": "https://www.pexels.com/license/",
+    "accessed": "2026-12-12"
+  },
+  {
+    "id": "19269901",
+    "title": "Black jacket street fit",
+    "author": "Konstantin Mishchenko",
+    "source": "https://www.pexels.com/photo/woman-in-short-hair-wearing-leather-jacket-standing-on-street-19269901/",
+    "download": "https://images.pexels.com/photos/19269901/pexels-photo-19269901.jpeg?cs=srgb&dl=pexels-aksioart-19269901.jpg&fm=jpg",
+    "asset": "assets/example_outfits/19269901.jpg",
+    "license": "https://www.pexels.com/license/",
+    "accessed": "2026-12-12"
+  }
+]

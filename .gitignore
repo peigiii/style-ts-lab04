@@ -1,0 +1,53 @@
+# Flutter and Dart generated files
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub/
+.pub-cache/
+build/
+coverage/
+.widget_preview/
+
+# Android local configuration and build caches
+android/local.properties
+android/.gradle/
+android/.kotlin/
+android/.cxx/
+android/app/.cxx/
+android/app/debug/
+android/app/profile/
+android/app/release/
+GeneratedPluginRegistrant.java
+
+# IDE settings and temporary files
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+*.class
+*.log
+*.tmp
+*.swp
+.DS_Store
+Thumbs.db
+~$*
+
+# Private data and signing credentials
+*.db
+*.db-*
+*.sqlite*
+*.jks
+*.keystore
+key.properties
+.env
+.env.*
+!.env.example
+
+# Reports and local working material
+*.docx
+*.pdf
+*.zip
+.local/
+evidence/
+handoff.md
